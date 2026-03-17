@@ -1,0 +1,41 @@
+{'?': 92, '??': 2}
+90:   return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+101:   return Number.isFinite(number) ? number : 0;
+111:   return Number.isNaN(date.getTime()) ? 'Ch\xc6\xb0a c\u0102\xb3' : shortDateFormatter.format(date);
+117:   return Number.isNaN(date.getTime()) ? 'Ch\xc6\xb0a c\u0102\xb3' : dateTimeFormatter.format(date);
+121:   const text = String(value ?? '').trim();
+122:   return text.length > maxLength ? `${text.slice(0, maxLength - 1)}...` : text;
+135:   return category?.name || `Danh m\u1ee5c #${categoryId || '--'}`;
+187:   if (state.session?.token) {
+196:     payload = text ? JSON.parse(text) : null;
+202:     const message = payload?.detail || payload?.error || (typeof payload === 'string' ? payload : `HTTP ${response.status}`);
+209: function toast(message, type = 'success', title = type === 'success' ? 'Th\u0102\xa0nh c\u0102\xb4ng' : 'C\u0102\xb3 l\xe1\xbb\u2014i x\xe1\xba\xa3y ra') {
+212:   const icon = type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation';
+215:     <i class="fa-solid ${icon}" style="color:${type === 'success' ? '#67d6a0' : '#f09488'}"></i>
+248:     ? forceValue
+254:   document.getElementById(id)?.classList.add('show');
+258:   document.getElementById(id)?.classList.remove('show');
+291:   const targetPage = PAGE_TITLES[page] ? page : 'dashboard';
+308:   LOADERS[targetPage]?.();
+339:     state.session = raw ? JSON.parse(raw) : null;
+362:   const role = getRoleConfig(session?.role);
+363:   setNodeText('sessionName', session?.name || 'Ch\u01b0a \u0111\u0103ng nh\u1eadp');
+371:     button.title = allowed ? '' : 'Vai tr\u0102\xb2 hi\xe1\xbb\u2021n t\xe1\xba\xa1i kh\u0102\xb4ng c\u0102\xb3 quy\xe1\xbb\x81n thao t\u0102\xa1c n\u0102\xa0y';
+414:     if (!response.ok) throw new Error(payload?.detail || '\u0110\u0103ng nh\u1eadp th\u1ea5t b\u1ea1i.');
+455:     start: list.length ? start + 1 : 0,
+465:       ? `<div class="pagination-meta">Hi\u1ec3n th\u1ecb ${info.start}-${info.end} / ${info.total}</div>`
+479:       <button class="pagination-btn" type="button" data-pagination="${key}" data-page-jump="${Math.max(1, info.page - 1)}" ${info.page === 1 ? 'disabled' : ''}>\u2039</button>
+480:       ${uniquePages.map((page) => `<button class="pagination-btn ${page === info.page ? 'active' : ''}" type="button" data-pagination="${key}" data-page-jump="${page}">${page}</button>`).join('')}
+481:       <button class="pagination-btn" type="button" data-pagination="${key}" data-page-jump="${Math.min(info.totalPages, info.page + 1)}" ${info.page === info.totalPages ? 'disabled' : ''}>\u203a</button>
+562:     ? state.categories.map((category) => `<option value="${category.id}">${escapeHtml(category.name)}</option>`).join('')
+572:     ? state.customers.map((customer) => `<option value="${customer.id}">#${customer.id} - ${escapeHtml(customer.name)}</option>`).join('')
+575:     ? state.books.map((book) => `<option value="${book.id}">#${book.id} - ${escapeHtml(book.title)} (${escapeHtml(String(book.stock))} t\u1ed3n)</option>`).join('')
+584:   const customerId = document.getElementById('oCustomer')?.value;
+585:   const bookId = document.getElementById('oBook')?.value;
+586:   const quantity = Math.max(1, asNumber(document.getElementById('oQuantity')?.value || 1));
+624:     ? `
+626:         ${hasPermission('write') ? `<button class="btn-ghost" type="button" data-book-edit="${book.id}"><i class="fa-solid fa-pen"></i> S\u1eeda</button>` : ''}
+627:         ${hasPermission('delete') ? `<button class="btn-ghost" type="button" data-book-delete="${book.id}"><i class="fa-solid fa-trash"></i> X\u0102\xb3a</button>` : ''}
+641:           ${statusBadge(stock > 0 ? '\xc4\x90ang b\u0102\xa1n' : 'H\xe1\xba\xbft h\u0102\xa0ng', stock > 0 ? 'success' : 'danger')}
+644:         <p class="book-desc">${escapeHtml(book.description ? truncate(book.description, 140) : 'Ch\xc6\xb0a c\u0102\xb3 m\u0102\xb4 t\xe1\xba\xa3 cho \xc4\u2018\xe1\xba\xa7u s\u0102\xa1ch n\u0102\xa0y.')}</p>
+648:           <span><i class="fa-regular fa-calendar"></i>${escapeHtml(book.published_date ? formatDate(book.published_date) : 'Ch\xc6\xb0a c\u0102\xb3 ng\u0102\xa0y XB')}</span>

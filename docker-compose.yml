@@ -1,0 +1,287 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - bookstore-net
+
+  api-gateway:
+    image: nginx:alpine
+    ports:
+      - "8000:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./frontend:/usr/share/nginx/html:ro
+    depends_on:
+      - auth-service
+      - customer-service
+      - staff-service
+      - manager-service
+      - catalog-service
+      - book-service
+      - cart-service
+      - order-service
+      - ship-service
+      - payment-service
+      - comment-rate-service
+      - recommender-service
+      - log-service
+      - rabbitmq
+    networks:
+      - bookstore-net
+
+  auth-service:
+    build: ./auth-service
+    ports:
+      - "8020:8020"
+    networks:
+      - bookstore-net
+
+  customer-service:
+    build: ./customer-service
+    ports:
+      - "8001:8001"
+    environment:
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - EVENT_EXCHANGE=bookstore.events
+    depends_on:
+      - rabbitmq
+    networks:
+      - bookstore-net
+
+  staff-service:
+    build: ./staff-service
+    ports:
+      - "8002:8002"
+    networks:
+      - bookstore-net
+
+  manager-service:
+    build: ./manager-service
+    ports:
+      - "8003:8003"
+    networks:
+      - bookstore-net
+
+  catalog-service:
+    build: ./catalog-service
+    ports:
+      - "8004:8004"
+    networks:
+      - bookstore-net
+
+  book-service:
+    build: ./book-service
+    command: sh -c "python manage.py migrate --noinput && gunicorn --bind 0.0.0.0:8005 book_service.wsgi:application"
+    ports:
+      - "8005:8005"
+    environment:
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - EVENT_EXCHANGE=bookstore.events
+      - INVENTORY_FAIL_RATE=0
+      - SQLITE_DB_PATH=/app/data/db.sqlite3
+    depends_on:
+      - rabbitmq
+    volumes:
+      - book-db:/app/data
+    networks:
+      - bookstore-net
+
+  book-worker:
+    build: ./book-service
+    command: sh -c "python manage.py migrate --noinput && python manage.py run_consumer"
+    environment:
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - EVENT_EXCHANGE=bookstore.events
+      - INVENTORY_FAIL_RATE=0
+      - SQLITE_DB_PATH=/app/data/db.sqlite3
+    depends_on:
+      - rabbitmq
+    volumes:
+      - book-db:/app/data
+    networks:
+      - bookstore-net
+
+  cart-service:
+    build: ./cart-service
+    command: sh -c "python manage.py migrate --noinput && gunicorn --bind 0.0.0.0:8006 cart_service.wsgi:application"
+    ports:
+      - "8006:8006"
+    environment:
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - EVENT_EXCHANGE=bookstore.events
+      - SQLITE_DB_PATH=/app/data/db.sqlite3
+    depends_on:
+      - rabbitmq
+    volumes:
+      - cart-db:/app/data
+    networks:
+      - bookstore-net
+
+  cart-worker:
+    build: ./cart-service
+    command: sh -c "python manage.py migrate --noinput && python manage.py run_consumer"
+    environment:
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - EVENT_EXCHANGE=bookstore.events
+      - SQLITE_DB_PATH=/app/data/db.sqlite3
+    depends_on:
+      - rabbitmq
+    volumes:
+      - cart-db:/app/data
+    networks:
+      - bookstore-net
+
+  order-service:
+    build: ./order-service
+    command: sh -c "python manage.py migrate --noinput && gunicorn --bind 0.0.0.0:8007 order_service.wsgi:application"
+    ports:
+      - "8007:8007"
+    environment:
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - EVENT_EXCHANGE=bookstore.events
+      - SQLITE_DB_PATH=/app/data/db.sqlite3
+    depends_on:
+      - rabbitmq
+    volumes:
+      - order-db:/app/data
+    networks:
+      - bookstore-net
+
+  order-worker:
+    build: ./order-service
+    command: sh -c "python manage.py migrate --noinput && python manage.py run_consumer"
+    environment:
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - EVENT_EXCHANGE=bookstore.events
+      - SQLITE_DB_PATH=/app/data/db.sqlite3
+    depends_on:
+      - rabbitmq
+    volumes:
+      - order-db:/app/data
+    networks:
+      - bookstore-net
+
+  ship-service:
+    build: ./ship-service
+    command: sh -c "python manage.py migrate --noinput && gunicorn --bind 0.0.0.0:8008 ship_service.wsgi:application"
+    ports:
+      - "8008:8008"
+    environment:
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - EVENT_EXCHANGE=bookstore.events
+      - SHIP_FAIL_RATE=0
+      - SQLITE_DB_PATH=/app/data/db.sqlite3
+    depends_on:
+      - rabbitmq
+    volumes:
+      - ship-db:/app/data
+    networks:
+      - bookstore-net
+
+  ship-worker:
+    build: ./ship-service
+    command: sh -c "python manage.py migrate --noinput && python manage.py run_consumer"
+    environment:
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - EVENT_EXCHANGE=bookstore.events
+      - SHIP_FAIL_RATE=0
+      - SQLITE_DB_PATH=/app/data/db.sqlite3
+    depends_on:
+      - rabbitmq
+    volumes:
+      - ship-db:/app/data
+    networks:
+      - bookstore-net
+
+  payment-service:
+    build: ./payment-service
+    command: sh -c "python manage.py migrate --noinput && gunicorn --bind 0.0.0.0:8009 payment_service.wsgi:application"
+    ports:
+      - "8009:8009"
+    environment:
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - EVENT_EXCHANGE=bookstore.events
+      - PAYMENT_FAIL_RATE=0
+      - SQLITE_DB_PATH=/app/data/db.sqlite3
+    depends_on:
+      - rabbitmq
+    volumes:
+      - payment-db:/app/data
+    networks:
+      - bookstore-net
+
+  payment-worker:
+    build: ./payment-service
+    command: sh -c "python manage.py migrate --noinput && python manage.py run_consumer"
+    environment:
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - EVENT_EXCHANGE=bookstore.events
+      - PAYMENT_FAIL_RATE=0
+      - SQLITE_DB_PATH=/app/data/db.sqlite3
+    depends_on:
+      - rabbitmq
+    volumes:
+      - payment-db:/app/data
+    networks:
+      - bookstore-net
+
+  comment-rate-service:
+    build: ./comment-rate-service
+    ports:
+      - "8010:8010"
+    networks:
+      - bookstore-net
+
+  recommender-service:
+    build: ./recommender-service
+    ports:
+      - "8011:8011"
+    environment:
+      - BOOK_SERVICE_URL=http://book-service:8005
+    networks:
+      - bookstore-net
+
+  log-service:
+    build: ./log-service
+    command: sh -c "python manage.py migrate --noinput && gunicorn --bind 0.0.0.0:8012 log_service.wsgi:application"
+    ports:
+      - "8012:8012"
+    environment:
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - EVENT_EXCHANGE=bookstore.events
+      - SQLITE_DB_PATH=/app/data/db.sqlite3
+    depends_on:
+      - rabbitmq
+    volumes:
+      - log-db:/app/data
+    networks:
+      - bookstore-net
+
+  log-worker:
+    build: ./log-service
+    command: sh -c "python manage.py migrate --noinput && python manage.py run_consumer"
+    environment:
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - EVENT_EXCHANGE=bookstore.events
+      - SQLITE_DB_PATH=/app/data/db.sqlite3
+    depends_on:
+      - rabbitmq
+    volumes:
+      - log-db:/app/data
+    networks:
+      - bookstore-net
+
+networks:
+  bookstore-net:
+    driver: bridge
+
+volumes:
+  book-db:
+  cart-db:
+  order-db:
+  ship-db:
+  payment-db:
+  log-db:

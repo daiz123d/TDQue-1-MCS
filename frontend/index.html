@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BookStore Operations Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap"
+    rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+
+<body>
+  <div class="auth-shell" id="authShell">
+    <div class="auth-card">
+      <div class="auth-kicker">BookStore Secure Access</div>
+      <h2>Đăng nhập vào Operations Console</h2>
+      <p>Phân quyền giả lập để trình bày luồng admin, manager, staff và chế độ chỉ xem trên cùng một frontend.</p>
+
+      <div class="auth-grid">
+        <div class="form-group">
+          <label class="form-label" for="loginName">Tên hiển thị</label>
+          <input class="input-shell" id="loginName" type="text" placeholder="Nguyễn Văn Admin">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="loginRole">Vai trò</label>
+          <select class="input-shell" id="loginRole">
+            <option value="admin">Admin</option>
+            <option value="manager">Manager</option>
+            <option value="staff">Staff</option>
+            <option value="customer">Customer</option>
+            <option value="viewer">Viewer</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="auth-presets">
+        <button class="auth-preset" type="button" data-login-preset="admin">Toàn quyền quản trị</button>
+        <button class="auth-preset" type="button" data-login-preset="manager">Quản lý vận hành</button>
+        <button class="auth-preset" type="button" data-login-preset="staff">Nhân viên xử lý</button>
+        <button class="auth-preset" type="button" data-login-preset="customer">Khách hàng</button>
+        <button class="auth-preset" type="button" data-login-preset="viewer">Chỉ xem báo cáo</button>
+      </div>
+
+      <div class="auth-actions">
+        <button class="btn btn-primary" id="loginButton" type="button">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          Bắt đầu phiên làm việc
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">
+          <i class="fa-solid fa-book-open-cover"></i>
+        </div>
+        <div>
+          <span class="brand-kicker">BookStore Platform</span>
+          <h1>Operations Console</h1>
+        </div>
+      </div>
+
+      <section class="sidebar-summary">
+        <div class="summary-pill">
+          <i class="fa-solid fa-circle-nodes"></i>
+          API Gateway · Localhost
+        </div>
+        <p>Giao diện điều hành dành cho hệ thống nhà sách microservice: rõ trạng thái, đủ chiều sâu và sẵn sàng demo.</p>
+        <div class="summary-grid">
+          <div>
+            <span>Dịch vụ</span>
+            <strong>12+ modules</strong>
+          </div>
+          <div>
+            <span>Kiểu giao diện</span>
+            <strong>SPA Admin</strong>
+          </div>
+        </div>
+      </section>
+
+      <nav class="nav">
+        <div class="nav-label">Tổng quan</div>
+        <button class="nav-item active" type="button" data-page="dashboard">
+          <i class="fa-solid fa-compass"></i>
+          <span>Dashboard</span>
+        </button>
+
+        <div class="nav-label">Nội dung</div>
+        <button class="nav-item" type="button" data-page="books">
+          <i class="fa-solid fa-book"></i>
+          <span>Kho sách</span>
+          <span class="nav-badge" id="nav-badge-books">0</span>
+        </button>
+        <button class="nav-item" type="button" data-page="categories">
+          <i class="fa-solid fa-layer-group"></i>
+          <span>Danh mục</span>
+        </button>
+
+        <div class="nav-label">Người dùng</div>
+        <button class="nav-item" type="button" data-page="customers">
+          <i class="fa-solid fa-user-group"></i>
+          <span>Khách hàng</span>
+        </button>
+        <button class="nav-item" type="button" data-page="staff">
+          <i class="fa-solid fa-id-card-clip"></i>
+          <span>Nhân viên</span>
+        </button>
+        <button class="nav-item" type="button" data-page="managers">
+          <i class="fa-solid fa-user-tie"></i>
+          <span>Quản lý</span>
+        </button>
+
+        <div class="nav-label">Giao dịch</div>
+        <button class="nav-item" type="button" data-page="orders">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span>Đơn hàng</span>
+          <span class="nav-badge" id="nav-badge-orders">0</span>
+        </button>
+        <button class="nav-item" type="button" data-page="payments">
+          <i class="fa-solid fa-credit-card"></i>
+          <span>Thanh toán</span>
+        </button>
+        <button class="nav-item" type="button" data-page="shipments">
+          <i class="fa-solid fa-truck-fast"></i>
+          <span>Vận chuyển</span>
+        </button>
+
+        <div class="nav-label">Giám sát</div>
+        <button class="nav-item" type="button" data-page="comments">
+          <i class="fa-solid fa-star-half-stroke"></i>
+          <span>Đánh giá</span>
+        </button>
+        <button class="nav-item" type="button" data-page="recommend">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Gợi ý AI</span>
+        </button>
+        <button class="nav-item" type="button" data-page="logs">
+          <i class="fa-solid fa-wave-square"></i>
+          <span>System Logs</span>
+          <span class="nav-badge" id="nav-badge-logs">0</span>
+        </button>
+      </nav>
+
+      <section class="sidebar-footer">
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          Kết nối gateway ổn định
+        </div>
+        <p id="sidebarTime">Đang đồng bộ thời gian...</p>
+      </section>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-btn" id="menuButton" type="button" aria-label="Mở menu điều hướng">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div>
+            <div class="eyebrow">Bookstore Microservice Dashboard</div>
+            <div class="topbar-title" id="contextTitle">Điều hành hệ thống</div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="status-tile">
+            <span class="status-dot"></span>
+            <div>
+              <small>Gateway</small>
+              <strong id="gatewayLabel">localhost:8000</strong>
+            </div>
+          </div>
+
+          <div class="status-tile">
+            <i class="fa-regular fa-calendar-days"></i>
+            <div>
+              <small>Hôm nay</small>
+              <strong id="todayLabel">--</strong>
+            </div>
+          </div>
+
+          <div class="status-tile profile-tile">
+            <i class="fa-regular fa-user"></i>
+            <div>
+              <small>Phiên đăng nhập</small>
+              <strong id="sessionName">Chưa đăng nhập</strong>
+            </div>
+            <span class="status-badge neutral" id="sessionRoleBadge">Guest</span>
+          </div>
+
+          <button class="btn btn-secondary" id="refreshButton" type="button">
+            <i class="fa-solid fa-rotate-right"></i>
+            Làm mới
+          </button>
+
+          <button class="btn btn-secondary" id="logoutButton" type="button">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            Đăng xuất
+          </button>
+        </div>
+      </header>
+      <main class="content">
+        <section class="page active" id="page-dashboard">
+          <div class="page-stack">
+            <section class="hero-panel">
+              <div class="hero-copy">
+                <div class="eyebrow">Vận hành bán sách hiện đại</div>
+                <h2>Giao diện quản trị chuyên nghiệp cho toàn bộ hệ thống nhà sách microservice.</h2>
+                <p>Theo dõi kho sách, tệp khách hàng, đơn hàng, thanh toán, vận chuyển và log hệ thống trong cùng một không gian làm việc với cấu trúc rõ ràng hơn bản cũ.</p>
+
+                <div class="hero-actions">
+                  <button class="btn btn-primary" type="button" data-open-modal="modalBook" data-requires="write">
+                    <i class="fa-solid fa-plus"></i>
+                    Thêm sách mới
+                  </button>
+                  <button class="btn btn-secondary" type="button" data-open-modal="modalCustomer" data-requires="write">
+                    <i class="fa-solid fa-user-plus"></i>
+                    Thêm khách hàng
+                  </button>
+                  <button class="btn btn-success" type="button" data-open-modal="modalOrder" data-requires="write">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    Tạo đơn hàng
+                  </button>
+                </div>
+
+                <div class="hero-services">
+                  <span class="service-chip"><i class="fa-solid fa-boxes-stacked"></i> Inventory</span>
+                  <span class="service-chip"><i class="fa-solid fa-users"></i> CRM</span>
+                  <span class="service-chip"><i class="fa-solid fa-money-check-dollar"></i> Payment</span>
+                  <span class="service-chip"><i class="fa-solid fa-truck"></i> Fulfillment</span>
+                  <span class="service-chip"><i class="fa-solid fa-robot"></i> Recommender</span>
+                </div>
+              </div>
+
+              <div class="hero-metrics">
+                <article class="metric-card">
+                  <span class="metric-label">Tổng tồn kho</span>
+                  <strong id="hero-stock">0</strong>
+                  <p>Số lượng sách đang sẵn sàng phục vụ trên toàn hệ thống.</p>
+                </article>
+
+                <article class="metric-card accent-alt">
+                  <span class="metric-label">Đơn đang chờ xử lý</span>
+                  <strong id="hero-pending-orders">0</strong>
+                  <p>Đơn ở trạng thái pending hoặc preparing cần được theo dõi.</p>
+                </article>
+
+                <article class="metric-card accent-gold">
+                  <span class="metric-label">Tỷ lệ thanh toán hoàn tất</span>
+                  <strong id="hero-payment-rate">0%</strong>
+                  <p>Tỷ lệ payment completed so với toàn bộ giao dịch hiện có.</p>
+                </article>
+              </div>
+            </section>
+
+            <section class="stats-grid">
+              <article class="stat-card">
+                <div class="stat-head">
+                  <div>
+                    <span class="stat-label">Đầu sách</span>
+                    <div class="stat-value" id="stat-books">0</div>
+                  </div>
+                  <div class="stat-icon books">
+                    <i class="fa-solid fa-book-open"></i>
+                  </div>
+                </div>
+                <div class="stat-trend">
+                  <i class="fa-solid fa-arrow-trend-up"></i>
+                  Đếm theo số bản ghi book-service
+                </div>
+              </article>
+
+              <article class="stat-card">
+                <div class="stat-head">
+                  <div>
+                    <span class="stat-label">Khách hàng</span>
+                    <div class="stat-value" id="stat-customers">0</div>
+                  </div>
+                  <div class="stat-icon customers">
+                    <i class="fa-solid fa-user-group"></i>
+                  </div>
+                </div>
+                <div class="stat-trend">
+                  <i class="fa-solid fa-users-gear"></i>
+                  Theo dõi tệp khách hàng toàn cục
+                </div>
+              </article>
+
+              <article class="stat-card">
+                <div class="stat-head">
+                  <div>
+                    <span class="stat-label">Đơn hàng</span>
+                    <div class="stat-value" id="stat-orders">0</div>
+                  </div>
+                  <div class="stat-icon orders">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                  </div>
+                </div>
+                <div class="stat-trend">
+                  <i class="fa-solid fa-box"></i>
+                  Tích hợp payment và shipment tự động
+                </div>
+              </article>
+
+              <article class="stat-card">
+                <div class="stat-head">
+                  <div>
+                    <span class="stat-label">Logs</span>
+                    <div class="stat-value" id="stat-logs">0</div>
+                  </div>
+                  <div class="stat-icon logs">
+                    <i class="fa-solid fa-wave-square"></i>
+                  </div>
+                </div>
+                <div class="stat-trend">
+                  <i class="fa-solid fa-tower-broadcast"></i>
+                  Dòng sự kiện từ toàn bộ services
+                </div>
+              </article>
+            </section>
+
+            <section class="grid-two">
+              <article class="panel">
+                <div class="panel-header">
+                  <div>
+                    <div class="panel-title">Kho sách mới cập nhật</div>
+                    <div class="panel-subtitle">Xem nhanh đầu sách, giá bán và lượng tồn còn lại.</div>
+                  </div>
+                  <span class="count-chip">5 mục gần đây</span>
+                </div>
+                <div class="table-scroller">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Sách</th>
+                        <th>Danh mục</th>
+                        <th>Giá bán</th>
+                        <th>Tồn kho</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dash-books"></tbody>
+                  </table>
+                </div>
+              </article>
+
+              <article class="panel">
+                <div class="panel-header">
+                  <div>
+                    <div class="panel-title">Đơn hàng gần đây</div>
+                    <div class="panel-subtitle">Theo dõi trạng thái xử lý và giá trị đơn hàng gần nhất.</div>
+                  </div>
+                  <span class="count-chip">5 đơn mới</span>
+                </div>
+                <div class="table-scroller">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Mã đơn</th>
+                        <th>Khách hàng</th>
+                        <th>Tổng tiền</th>
+                        <th>Trạng thái</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dash-orders"></tbody>
+                  </table>
+                </div>
+              </article>
+            </section>
+
+            <section class="grid-two">
+              <article class="panel">
+                <div class="panel-header">
+                  <div>
+                    <div class="panel-title">Khách hàng mới</div>
+                    <div class="panel-subtitle">Danh sách khách hàng mới nhất được tạo qua customer-service.</div>
+                  </div>
+                  <span class="count-chip">5 hồ sơ gần đây</span>
+                </div>
+                <div class="table-scroller">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Khách hàng</th>
+                        <th>Email</th>
+                        <th>Điện thoại</th>
+                        <th>Ngày tạo</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dash-customers"></tbody>
+                  </table>
+                </div>
+              </article>
+
+              <article class="panel">
+                <div class="panel-header">
+                  <div>
+                    <div class="panel-title">Hoạt động hệ thống</div>
+                    <div class="panel-subtitle">Bản ghi log mới nhất từ các dịch vụ backend.</div>
+                  </div>
+                  <span class="count-chip" id="dash-log-count">0 events</span>
+                </div>
+                <div class="activity-list" id="dash-logs"></div>
+              </article>
+            </section>
+          </div>
+        </section>
+
+        <section class="page" id="page-books">
+          <div class="page-stack">
+            <div class="section-heading">
+              <div>
+                <div class="eyebrow">Inventory</div>
+                <h2>Kho sách</h2>
+                <p>Giao diện thẻ sách rõ ràng hơn để nhìn được danh mục, mô tả, ISBN, giá và tình trạng tồn kho.</p>
+              </div>
+              <div class="heading-actions">
+                <span class="summary-badge" id="books-summary">0 đầu sách</span>
+                <button class="btn btn-primary" type="button" data-open-modal="modalBook" data-requires="write">
+                  <i class="fa-solid fa-plus"></i>
+                  Thêm sách
+                </button>
+              </div>
+            </div>
+
+            <section class="panel">
+              <div class="panel-body">
+                <div class="toolbar">
+                  <label class="search-field">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input id="book-search" type="text" placeholder="Tìm theo tên sách hoặc tác giả" oninput="filterBooks()">
+                  </label>
+
+                  <div class="toolbar-right">
+                    <select class="filter-select" id="book-category-filter" onchange="filterBooks()">
+                      <option value="">Tất cả danh mục</option>
+                    </select>
+                    <div class="mini-stat">
+                      <span>Tồn kho thấp</span>
+                      <strong id="books-low-stock">0</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="cards-grid" id="books-grid"></div>
+                <div class="pagination-wrap" id="books-pagination"></div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="page" id="page-categories">
+          <div class="page-stack">
+            <div class="section-heading">
+              <div>
+                <div class="eyebrow">Catalog</div>
+                <h2>Danh mục sách</h2>
+                <p>Tập trung toàn bộ taxonomy của cửa hàng để phân nhóm và nuôi dữ liệu cho recommender.</p>
+              </div>
+              <div class="heading-actions">
+                <span class="summary-badge" id="categories-summary">0 danh mục</span>
+              </div>
+            </div>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <div class="panel-title">Danh mục hiện có</div>
+                  <div class="panel-subtitle">Dữ liệu lấy trực tiếp từ catalog-service.</div>
+                </div>
+                <span class="count-chip" id="categories-note">0 mục</span>
+              </div>
+              <div class="table-scroller">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Tên danh mục</th>
+                      <th>Mô tả</th>
+                      <th>Ngày tạo</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cat-tbody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="page" id="page-customers">
+          <div class="page-stack">
+            <div class="section-heading">
+              <div>
+                <div class="eyebrow">Customers</div>
+                <h2>Khách hàng</h2>
+                <p>Quản lý hồ sơ khách hàng với email, địa chỉ và lịch sử tạo tài khoản.</p>
+              </div>
+              <div class="heading-actions">
+                <span class="summary-badge" id="customers-summary">0 khách hàng</span>
+                <button class="btn btn-primary" type="button" data-open-modal="modalCustomer" data-requires="write">
+                  <i class="fa-solid fa-user-plus"></i>
+                  Thêm khách hàng
+                </button>
+              </div>
+            </div>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <div class="panel-title">Danh sách khách hàng</div>
+                  <div class="panel-subtitle">Khách mới tạo sẽ được auto-create cart ở cart-service.</div>
+                </div>
+                <span class="count-chip" id="customers-note">0 bản ghi</span>
+              </div>
+              <div class="table-scroller">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Khách hàng</th>
+                      <th>Email</th>
+                      <th>Địa chỉ</th>
+                      <th>Điện thoại</th>
+                      <th>Ngày tạo</th>
+                      <th>Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cust-tbody"></tbody>
+                </table>
+              </div>
+              <div class="pagination-wrap pagination-wrap-padded" id="customers-pagination"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="page" id="page-staff">
+          <div class="page-stack">
+            <div class="section-heading">
+              <div>
+                <div class="eyebrow">Staff</div>
+                <h2>Nhân viên vận hành</h2>
+                <p>Thông tin nhân sự nội bộ đang tham gia xử lý bán hàng, kho và hỗ trợ.</p>
+              </div>
+              <div class="heading-actions">
+                <span class="summary-badge" id="staff-summary">0 nhân viên</span>
+              </div>
+            </div>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <div class="panel-title">Danh sách nhân viên</div>
+                  <div class="panel-subtitle">Role được nhóm trực quan hơn để theo dõi phân công nhanh.</div>
+                </div>
+                <span class="count-chip" id="staff-note">0 bản ghi</span>
+              </div>
+              <div class="table-scroller">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Nhân viên</th>
+                      <th>Email</th>
+                      <th>Vai trò</th>
+                      <th>Phòng ban</th>
+                      <th>Điện thoại</th>
+                    </tr>
+                  </thead>
+                  <tbody id="staff-tbody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="page" id="page-managers">
+          <div class="page-stack">
+            <div class="section-heading">
+              <div>
+                <div class="eyebrow">Managers</div>
+                <h2>Quản lý</h2>
+                <p>Khối điều phối và ra quyết định cho các nhóm vận hành trong hệ thống.</p>
+              </div>
+              <div class="heading-actions">
+                <span class="summary-badge" id="managers-summary">0 quản lý</span>
+              </div>
+            </div>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <div class="panel-title">Danh sách quản lý</div>
+                  <div class="panel-subtitle">Dữ liệu đến từ manager-service.</div>
+                </div>
+                <span class="count-chip" id="managers-note">0 bản ghi</span>
+              </div>
+              <div class="table-scroller">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Quản lý</th>
+                      <th>Email</th>
+                      <th>Phòng ban</th>
+                      <th>Điện thoại</th>
+                      <th>Ngày tạo</th>
+                    </tr>
+                  </thead>
+                  <tbody id="mgr-tbody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="page" id="page-orders">
+          <div class="page-stack">
+            <div class="section-heading">
+              <div>
+                <div class="eyebrow">Orders</div>
+                <h2>Đơn hàng</h2>
+                <p>Toàn bộ vòng đời đơn hàng, bao gồm item, trạng thái xử lý và thông tin giao nhận.</p>
+              </div>
+              <div class="heading-actions">
+                <span class="summary-badge" id="orders-summary">0 đơn hàng</span>
+                <button class="btn btn-success" type="button" data-open-modal="modalOrder" data-requires="write">
+                  <i class="fa-solid fa-bag-shopping"></i>
+                  Tạo đơn mới
+                </button>
+              </div>
+            </div>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <div class="panel-title">Đơn hàng hiện có</div>
+                  <div class="panel-subtitle">Tạo order sẽ tự gọi payment-service, ship-service và giảm stock tương ứng.</div>
+                </div>
+                <span class="count-chip" id="orders-note">0 bản ghi</span>
+              </div>
+              <div class="table-scroller">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Khách hàng</th>
+                      <th>Items</th>
+                      <th>Tổng tiền</th>
+                      <th>Trạng thái</th>
+                      <th>Địa chỉ giao hàng</th>
+                      <th>Ngày tạo</th>
+                      <th>Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody id="order-tbody"></tbody>
+                </table>
+              </div>
+              <div class="pagination-wrap pagination-wrap-padded" id="orders-pagination"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="page" id="page-payments">
+          <div class="page-stack">
+            <div class="section-heading">
+              <div>
+                <div class="eyebrow">Payments</div>
+                <h2>Thanh toán</h2>
+                <p>Bảng giao dịch rõ trạng thái hoàn tất, thất bại hoặc hoàn tiền theo từng order.</p>
+              </div>
+              <div class="heading-actions">
+                <span class="summary-badge" id="payments-summary">0 giao dịch</span>
+              </div>
+            </div>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <div class="panel-title">Lịch sử thanh toán</div>
+                  <div class="panel-subtitle">Payment được khởi tạo tự động khi tạo order mới.</div>
+                </div>
+                <span class="count-chip" id="payments-note">0 bản ghi</span>
+              </div>
+              <div class="table-scroller">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Đơn hàng</th>
+                      <th>Số tiền</th>
+                      <th>Phương thức</th>
+                      <th>Trạng thái</th>
+                      <th>Ngày tạo</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pay-tbody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="page" id="page-shipments">
+          <div class="page-stack">
+            <div class="section-heading">
+              <div>
+                <div class="eyebrow">Shipments</div>
+                <h2>Vận chuyển</h2>
+                <p>Tracking số vận đơn, địa chỉ giao hàng và trạng thái fulfillment được sinh tự động.</p>
+              </div>
+              <div class="heading-actions">
+                <span class="summary-badge" id="shipments-summary">0 vận đơn</span>
+              </div>
+            </div>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <div class="panel-title">Theo dõi vận chuyển</div>
+                  <div class="panel-subtitle">Thông tin lấy trực tiếp từ ship-service.</div>
+                </div>
+                <span class="count-chip" id="shipments-note">0 bản ghi</span>
+              </div>
+              <div class="table-scroller">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Đơn hàng</th>
+                      <th>Tracking</th>
+                      <th>Trạng thái</th>
+                      <th>Địa chỉ</th>
+                      <th>Cập nhật</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ship-tbody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="page" id="page-comments">
+          <div class="page-stack">
+            <div class="section-heading">
+              <div>
+                <div class="eyebrow">Feedback</div>
+                <h2>Đánh giá và bình luận</h2>
+                <p>Phản hồi khách hàng được chia rõ giữa bình luận chi tiết và số sao đánh giá.</p>
+              </div>
+              <div class="heading-actions">
+                <span class="summary-badge" id="feedback-summary">0 phản hồi</span>
+              </div>
+            </div>
+
+            <div class="comment-grid">
+              <section class="panel">
+                <div class="panel-header">
+                  <div>
+                    <div class="panel-title">Bình luận</div>
+                    <div class="panel-subtitle">Nội dung phản hồi chi tiết từ khách hàng.</div>
+                  </div>
+                  <span class="count-chip" id="comments-note">0 mục</span>
+                </div>
+                <div class="table-scroller">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Sách</th>
+                        <th>Khách hàng</th>
+                        <th>Nội dung</th>
+                        <th>Ngày tạo</th>
+                      </tr>
+                    </thead>
+                    <tbody id="cmt-tbody"></tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-header">
+                  <div>
+                    <div class="panel-title">Đánh giá sao</div>
+                    <div class="panel-subtitle">Snapshot nhanh về chất lượng sản phẩm theo rating.</div>
+                  </div>
+                  <span class="count-chip" id="ratings-note">0 mục</span>
+                </div>
+                <div class="table-scroller">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Sách</th>
+                        <th>Khách hàng</th>
+                        <th>Số sao</th>
+                        <th>Ngày tạo</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rat-tbody"></tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="page-recommend">
+          <div class="page-stack">
+            <div class="section-heading">
+              <div>
+                <div class="eyebrow">Recommendations</div>
+                <h2>Gợi ý AI</h2>
+                <p>Giao diện chọn danh mục và số lượng để lấy danh sách đề xuất từ recommender-service.</p>
+              </div>
+              <div class="heading-actions">
+                <span class="summary-badge" id="recommend-summary">0 kết quả</span>
+              </div>
+            </div>
+
+            <section class="panel">
+              <div class="panel-body">
+                <div class="toolbar">
+                  <div class="toolbar-right">
+                    <select class="filter-select" id="rec-cat">
+                      <option value="">Tất cả danh mục</option>
+                    </select>
+                    <input class="input-shell input-inline" id="rec-limit" type="number" min="1" max="20" value="5">
+                    <button class="btn btn-primary" id="recommendButton" type="button">
+                      <i class="fa-solid fa-wand-magic-sparkles"></i>
+                      Gợi ý ngay
+                    </button>
+                  </div>
+                  <div class="mini-stat">
+                    <span>Kết quả</span>
+                    <strong id="rec-total">0</strong>
+                  </div>
+                </div>
+
+                <div class="cards-grid" id="rec-grid"></div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="page" id="page-logs">
+          <div class="page-stack">
+            <div class="section-heading">
+              <div>
+                <div class="eyebrow">Observability</div>
+                <h2>System Logs</h2>
+                <p>Luồng log tập trung để nhìn nhanh service nào đang tạo sự kiện và mức độ cảnh báo hiện tại.</p>
+              </div>
+              <div class="heading-actions">
+                <span class="summary-badge" id="logs-summary">0 logs</span>
+              </div>
+            </div>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <div class="panel-title">Nhật ký hệ thống</div>
+                  <div class="panel-subtitle">Sắp xếp theo timestamp giảm dần từ log-service.</div>
+                </div>
+                <span class="count-chip" id="logs-note">0 bản ghi</span>
+              </div>
+              <div class="activity-list" id="log-list"></div>
+              <div class="pagination-wrap pagination-wrap-padded" id="logs-pagination"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <div class="modal-overlay" id="modalBook">
+    <div class="modal-shell">
+      <div class="modal-heading">
+        <div class="modal-title">
+          <h3 id="bookModalTitle">Thêm sách mới</h3>
+          <p id="bookModalDesc">Nhập thông tin đầu sách để đẩy trực tiếp vào book-service.</p>
+        </div>
+        <button class="close-btn" type="button" data-close-modal="modalBook">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="bTitle">Tên sách</label>
+          <input class="input-shell" id="bTitle" type="text" placeholder="Nhập tên sách">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="bAuthor">Tác giả</label>
+          <input class="input-shell" id="bAuthor" type="text" placeholder="Tên tác giả">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="bCat">Danh mục</label>
+          <select class="input-shell" id="bCat"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="bPrice">Giá bán (VND)</label>
+          <input class="input-shell" id="bPrice" type="number" step="1000" placeholder="150000">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="bStock">Tồn kho</label>
+          <input class="input-shell" id="bStock" type="number" min="0" placeholder="10">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="bIsbn">ISBN</label>
+          <input class="input-shell" id="bIsbn" type="text" placeholder="978-...">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="bPublished">Ngày xuất bản</label>
+          <input class="input-shell" id="bPublished" type="date">
+        </div>
+        <div class="form-group span-2">
+          <label class="form-label" for="bDesc">Mô tả</label>
+          <textarea class="textarea-shell" id="bDesc" placeholder="Mô tả ngắn về nội dung hoặc định vị cuốn sách"></textarea>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" data-close-modal="modalBook">Hủy</button>
+        <button class="btn btn-primary" type="button" id="submitBookButton" data-requires="write">
+          <i class="fa-solid fa-plus"></i>
+          <span id="submitBookLabel">Thêm sách</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalCustomer">
+    <div class="modal-shell">
+      <div class="modal-heading">
+        <div class="modal-title">
+          <h3 id="customerModalTitle">Thêm khách hàng</h3>
+          <p id="customerModalDesc">Tạo hồ sơ khách hàng mới và khởi tạo cart tự động ở backend.</p>
+        </div>
+        <button class="close-btn" type="button" data-close-modal="modalCustomer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="cName">Họ và tên</label>
+          <input class="input-shell" id="cName" type="text" placeholder="Nguyễn Văn A">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cEmail">Email</label>
+          <input class="input-shell" id="cEmail" type="email" placeholder="email@example.com">
+        </div>
+        <div class="form-group span-2">
+          <label class="form-label" for="cAddr">Địa chỉ</label>
+          <input class="input-shell" id="cAddr" type="text" placeholder="123 Đường, Quận, Thành phố">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cPhone">Số điện thoại</label>
+          <input class="input-shell" id="cPhone" type="text" placeholder="0901234567">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ghi chú</label>
+          <div class="field-note">Email là trường unique. Nếu đã tồn tại, backend sẽ trả lỗi.</div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" data-close-modal="modalCustomer">Hủy</button>
+        <button class="btn btn-primary" type="button" id="submitCustomerButton" data-requires="write">
+          <i class="fa-solid fa-user-plus"></i>
+          <span id="submitCustomerLabel">Tạo khách hàng</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalOrder">
+    <div class="modal-shell">
+      <div class="modal-heading">
+        <div class="modal-title">
+          <h3>Tạo đơn hàng</h3>
+          <p>Chọn khách hàng và thêm nhiều sách trong một đơn; payment và shipment sẽ được sinh tự động.</p>
+        </div>
+        <button class="close-btn" type="button" data-close-modal="modalOrder">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="oCustomer">Khách hàng</label>
+          <select class="input-shell" id="oCustomer"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="oTotal">Tổng tiền (VND)</label>
+          <input class="input-shell" id="oTotal" type="number" step="1000" readonly>
+        </div>
+        <div class="form-group span-2">
+          <div class="order-items-head">
+            <label class="form-label">Sách trong đơn</label>
+            <button class="btn btn-secondary btn-sm" type="button" id="addOrderItemButton">
+              <i class="fa-solid fa-plus"></i>
+              Thêm sách
+            </button>
+          </div>
+          <div class="order-items-list" id="orderItemsList"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ghi chú</label>
+          <div class="field-note">Mỗi dòng gồm một đầu sách và số lượng. Tổng tiền được tự động tính từ đơn giá hiện tại.</div>
+        </div>
+        <div class="form-group span-2">
+          <label class="form-label" for="oAddr">Địa chỉ giao hàng</label>
+          <textarea class="textarea-shell" id="oAddr" placeholder="Nhập địa chỉ nhận hàng"></textarea>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" data-close-modal="modalOrder">Hủy</button>
+        <button class="btn btn-success" type="button" id="submitOrderButton" data-requires="write">
+          <i class="fa-solid fa-check"></i>
+          Tạo đơn
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalConfirm">
+    <div class="modal-shell modal-shell-sm">
+      <div class="modal-heading">
+        <div class="modal-title">
+          <h3 id="confirmTitle">Xác nhận thao tác</h3>
+          <p id="confirmMessage">Bạn có chắc chắn muốn tiếp tục?</p>
+        </div>
+        <button class="close-btn" type="button" data-close-modal="modalConfirm">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" data-close-modal="modalConfirm">Hủy</button>
+        <button class="btn btn-danger" type="button" id="confirmActionButton">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalOrderDetail">
+    <div class="modal-shell">
+      <div class="modal-heading">
+        <div class="modal-title">
+          <h3>Chi tiết đơn hàng</h3>
+          <p>Xem nhanh items, thanh toán, vận chuyển và trạng thái nghiệp vụ của đơn.</p>
+        </div>
+        <button class="close-btn" type="button" data-close-modal="modalOrderDetail">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="orderDetailContent"></div>
+    </div>
+  </div>
+  <script src="./app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,5 @@
+Django>=4.2
+djangorestframework>=3.14
+gunicorn>=21.0
+django-cors-headers>=4.3
+pika>=1.3
